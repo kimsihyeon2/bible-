@@ -30,15 +30,16 @@ class ModalManager {
     }
 
     loadContentData() {
+        // Get current month name
+        const months = ['January', 'February', 'March', 'April', 'May', 'June', 
+                       'July', 'August', 'September', 'October', 'November', 'December'];
+        const currentMonth = months[new Date().getMonth()];
+        
         // Content data structure
         this.contentData = {
             'chant-01': {
-                title: '🎵 예수님을 사랑해요 (챈트)',
+                title: `🎵 ${currentMonth} 챈트`,
                 content: this.getChant01Content()
-            },
-            'chant-02': {
-                title: '🎵 하나님께 감사해요 (챈트)',
-                content: this.getChant02Content()
             },
             'sermon-01': {
                 title: '📖 하나님께서 만드신 아름다운 세상',
@@ -106,6 +107,15 @@ class ModalManager {
     }
 
     closeModal() {
+        // Stop any playing videos when modal closes
+        const videos = this.modalBody.querySelectorAll('video');
+        videos.forEach(video => {
+            if (!video.paused) {
+                video.pause();
+                video.currentTime = 0;
+            }
+        });
+
         gsap.to(this.modal.querySelector('.modal-content'), {
             opacity: 0,
             scale: 0.8,
@@ -135,6 +145,9 @@ class ModalManager {
                 this.handleAudioPlay(e);
             });
         });
+
+        // Add video player functionality
+        this.setupVideoPlayer();
     }
 
     handleInteractiveClick(e) {
@@ -164,10 +177,128 @@ class ModalManager {
         }
     }
 
+    setupVideoPlayer() {
+        // Add video play buttons
+        const videoPlayButtons = this.modalBody.querySelectorAll('.video-play');
+        videoPlayButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                this.handleVideoPlay(e);
+            });
+        });
+
+        // Add video fullscreen buttons
+        const videoFullscreenButtons = this.modalBody.querySelectorAll('.video-fullscreen');
+        videoFullscreenButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                this.handleVideoFullscreen(e);
+            });
+        });
+
+        // Update video sources using video manager
+        if (window.videoManager) {
+            window.videoManager.updateChantVideos();
+        }
+
+        // Auto-play video when modal opens (for chants)
+        const video = this.modalBody.querySelector('.chant-video');
+        if (video && this.currentContent && this.currentContent.includes('chant')) {
+            // Add a small delay to ensure modal is fully visible
+            setTimeout(() => {
+                this.autoPlayVideo(video);
+            }, 500);
+        }
+    }
+
+    handleVideoPlay(e) {
+        const button = e.currentTarget;
+        const videoId = button.dataset.video;
+        const video = this.modalBody.querySelector(`#${videoId}`);
+        
+        if (video) {
+            if (video.paused) {
+                video.play();
+                button.innerHTML = '<i class="fas fa-pause"></i> 영상 일시정지';
+            } else {
+                video.pause();
+                button.innerHTML = '<i class="fas fa-play"></i> 영상 재생';
+            }
+        }
+    }
+
+    handleVideoFullscreen(e) {
+        const button = e.currentTarget;
+        const videoId = button.dataset.video;
+        const video = this.modalBody.querySelector(`#${videoId}`);
+        
+        if (video) {
+            if (video.requestFullscreen) {
+                video.requestFullscreen();
+            } else if (video.webkitRequestFullscreen) {
+                video.webkitRequestFullscreen();
+            } else if (video.msRequestFullscreen) {
+                video.msRequestFullscreen();
+            }
+        }
+    }
+
+    autoPlayVideo(video) {
+        // Use video manager to play video with error handling
+        if (window.videoManager) {
+            window.videoManager.playVideo(video);
+        } else {
+            // Fallback to direct play
+            const playPromise = video.play();
+            
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    console.log('Video autoplay started');
+                }).catch(error => {
+                    console.log('Video autoplay prevented:', error);
+                    this.showVideoAutoplayMessage();
+                });
+            }
+        }
+    }
+
+    showVideoAutoplayMessage() {
+        const videoContainer = this.modalBody.querySelector('.video-container');
+        if (videoContainer) {
+            const message = document.createElement('div');
+            message.className = 'video-autoplay-message';
+            message.innerHTML = `
+                <p>🎬 영상을 재생하려면 "영상 재생" 버튼을 클릭하세요!</p>
+            `;
+            videoContainer.appendChild(message);
+            
+            // Remove message after 5 seconds
+            setTimeout(() => {
+                if (message.parentNode) {
+                    message.parentNode.removeChild(message);
+                }
+            }, 5000);
+        }
+    }
+
     // Content generation methods
     getChant01Content() {
         return `
             <div class="chant-content">
+                <h3>🎬 이번 달 챈트 영상</h3>
+                <div class="video-container">
+                    <video id="chant-video" controls preload="metadata" class="chant-video">
+                        <source src="worship/video/KakaoTalk_20250803_161201440.mp4" type="video/mp4">
+                        <p>브라우저가 비디오를 지원하지 않습니다.</p>
+                    </video>
+                    <div class="video-controls">
+                        <button class="btn-secondary video-play" data-video="chant-video">
+                            <i class="fas fa-play"></i> 영상 재생
+                        </button>
+                        <button class="btn-secondary video-fullscreen" data-video="chant-video">
+                            <i class="fas fa-expand"></i> 전체화면
+                        </button>
+                    </div>
+                </div>
+                
                 <h3>📝 가사</h3>
                 <div class="lyrics">
                     <div class="verse">
@@ -221,45 +352,7 @@ class ModalManager {
         `;
     }
 
-    getChant02Content() {
-        return `
-            <div class="chant-content">
-                <h3>📝 가사</h3>
-                <div class="lyrics">
-                    <div class="verse">
-                        <h4>1절</h4>
-                        <p>하나님께 감사해요 (감사해요)<br>
-                        하나님께 감사해요 (감사해요)<br>
-                        하나님께 감사해요 (감사해요)<br>
-                        하나님께 감사해요</p>
-                    </div>
-                    <div class="verse">
-                        <h4>2절</h4>
-                        <p>맛있는 음식 감사해요 (감사해요)<br>
-                        예쁜 꽃들 감사해요 (감사해요)<br>
-                        친구들도 감사해요 (감사해요)<br>
-                        하나님께 감사해요</p>
-                    </div>
-                </div>
-                
-                <h3>🎼 멜로디</h3>
-                <p>4음계 멜로디 (도-레-미-솔)<br>
-                감사하는 마음을 표현하는 밝은 곡조<br>
-                중간 템포로 부드럽게</p>
-                
-                <h3>🎯 교육 목표</h3>
-                <ul>
-                    <li>감사하는 마음 기르기</li>
-                    <li>주변의 아름다운 것들 발견하기</li>
-                    <li>하나님의 선물에 대한 인식</li>
-                </ul>
-                
-                <button class="btn-primary audio-play" data-audio="chant-02">
-                    <i class="fas fa-play"></i> 챈트 듣기
-                </button>
-            </div>
-        `;
-    }
+
 
     getSermon01Content() {
         return `
@@ -427,35 +520,121 @@ class ModalManager {
                     <li>Learn basic English words about creation</li>
                     <li>Practice simple English phrases</li>
                     <li>Sing English songs about God's creation</li>
+                    <li>Interactive storytelling and games</li>
                 </ul>
                 
-                <h3>📚 Vocabulary</h3>
-                <div class="vocabulary">
-                    <h4>Basic Words:</h4>
-                    <p>God, love, thank you, beautiful, good</p>
-                    
-                    <h4>Creation Words:</h4>
-                    <p>light, sky, earth, water, sun, moon, stars, trees, flowers, animals</p>
-                    
-                    <h4>Colors:</h4>
-                    <p>red, blue, green, yellow, white, black</p>
+                <h3>📚 Interactive Vocabulary</h3>
+                <div class="vocabulary-game">
+                    <h4>🎯 Click to Learn Words:</h4>
+                    <div class="word-cards">
+                        <div class="word-card interactive-element" data-word="God">
+                            <span class="word">God</span>
+                            <span class="meaning">하나님</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="light">
+                            <span class="word">Light</span>
+                            <span class="meaning">빛</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="sky">
+                            <span class="word">Sky</span>
+                            <span class="meaning">하늘</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="earth">
+                            <span class="word">Earth</span>
+                            <span class="meaning">땅</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="sun">
+                            <span class="word">Sun</span>
+                            <span class="meaning">태양</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="moon">
+                            <span class="word">Moon</span>
+                            <span class="meaning">달</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="stars">
+                            <span class="word">Stars</span>
+                            <span class="meaning">별들</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="trees">
+                            <span class="word">Trees</span>
+                            <span class="meaning">나무들</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="flowers">
+                            <span class="word">Flowers</span>
+                            <span class="meaning">꽃들</span>
+                        </div>
+                        <div class="word-card interactive-element" data-word="animals">
+                            <span class="word">Animals</span>
+                            <span class="meaning">동물들</span>
+                        </div>
+                    </div>
                 </div>
                 
-                <h3>🎵 English Songs</h3>
-                <div class="song">
-                    <h4>Song 1: "God Made Everything"</h4>
-                    <p>God made the sun, God made the moon<br>
-                    God made the stars that shine so bright<br>
-                    God made the trees, God made the flowers<br>
-                    God made everything so right!</p>
+                <h3>🎵 Interactive Songs</h3>
+                <div class="song-section">
+                    <div class="song interactive-element" data-song="creation-song">
+                        <h4>🎤 "God Made Everything" (Click to Sing!)</h4>
+                        <div class="song-lyrics">
+                            <p class="lyric-line">God made the sun, God made the moon</p>
+                            <p class="lyric-line">God made the stars that shine so bright</p>
+                            <p class="lyric-line">God made the trees, God made the flowers</p>
+                            <p class="lyric-line">God made everything so right!</p>
+                        </div>
+                        <button class="btn-secondary audio-play" data-audio="creation-song">
+                            <i class="fas fa-play"></i> Sing Along!
+                        </button>
+                    </div>
+                    
+                    <div class="song interactive-element" data-song="thank-you-song">
+                        <h4>🎤 "Thank You, God" (Click to Sing!)</h4>
+                        <div class="song-lyrics">
+                            <p class="lyric-line">Thank you, God, for the beautiful world</p>
+                            <p class="lyric-line">Thank you, God, for the sky so blue</p>
+                            <p class="lyric-line">Thank you, God, for the flowers and trees</p>
+                            <p class="lyric-line">Thank you, God, for me and you!</p>
+                        </div>
+                        <button class="btn-secondary audio-play" data-audio="thank-you-song">
+                            <i class="fas fa-play"></i> Sing Along!
+                        </button>
+                    </div>
                 </div>
                 
-                <h3>🎯 Activities</h3>
-                <ul>
-                    <li>Word matching game</li>
-                    <li>Color identification</li>
-                    <li>Animal sound game</li>
-                </ul>
+                <h3>📖 Interactive Story</h3>
+                <div class="story-section">
+                    <div class="story-card interactive-element" data-story="creation-story">
+                        <h4>📚 "God's Beautiful Creation" (Click to Read!)</h4>
+                        <div class="story-content">
+                            <p class="story-line">Once upon a time, there was nothing but darkness...</p>
+                            <p class="story-line">Then God said, "Let there be light!" And there was light!</p>
+                            <p class="story-line">God made the sky and the earth, the sun and the moon...</p>
+                            <p class="story-line">God made beautiful trees and colorful flowers...</p>
+                            <p class="story-line">God made all the animals - big and small...</p>
+                            <p class="story-line">And finally, God made people to take care of His creation!</p>
+                        </div>
+                        <button class="btn-secondary" onclick="startStoryReading()">
+                            <i class="fas fa-book-open"></i> Read Story
+                        </button>
+                    </div>
+                </div>
+                
+                <h3>🎮 Fun Games</h3>
+                <div class="games-section">
+                    <div class="game-card interactive-element" data-game="word-match">
+                        <h4>🎯 Word Matching Game</h4>
+                        <p>Match English words with their meanings!</p>
+                        <button class="btn-primary" onclick="startWordMatchingGame()">
+                            <i class="fas fa-puzzle-piece"></i> Start Game
+                        </button>
+                    </div>
+                    
+                    <div class="game-card interactive-element" data-game="creation-order">
+                        <h4>🎯 Creation Order Game</h4>
+                        <p>Put God's creation in the right order!</p>
+                        <button class="btn-primary" onclick="startCreationOrderGame()">
+                            <i class="fas fa-sort"></i> Start Game
+                        </button>
+                    </div>
+                </div>
             </div>
         `;
     }
@@ -463,28 +642,88 @@ class ModalManager {
     getEnglishActivity01Content() {
         return `
             <div class="english-activity-content">
-                <h3>🎯 Fun Activities</h3>
+                <h3>🎯 Interactive English Activities</h3>
                 
-                <div class="activity-item">
-                    <h5>1. English Color Hunt</h5>
-                    <p>Find objects of different colors and say their names in English</p>
+                <div class="activity-section">
+                    <h4>🎨 Interactive Color Hunt</h4>
+                    <div class="color-hunt-game interactive-element" data-game="color-hunt">
+                        <p>Click on the colors you see around you!</p>
+                        <div class="color-buttons">
+                            <button class="color-btn" data-color="red" style="background-color: #ff6b6b;">Red</button>
+                            <button class="color-btn" data-color="blue" style="background-color: #4ecdc4;">Blue</button>
+                            <button class="color-btn" data-color="green" style="background-color: #45b7d1;">Green</button>
+                            <button class="color-btn" data-color="yellow" style="background-color: #f9ca24;">Yellow</button>
+                            <button class="color-btn" data-color="purple" style="background-color: #a55eea;">Purple</button>
+                            <button class="color-btn" data-color="orange" style="background-color: #fd79a8;">Orange</button>
+                        </div>
+                        <p class="color-instruction">Say: "I see something [color]!"</p>
+                    </div>
                 </div>
                 
-                <div class="activity-item">
-                    <h5>2. English Animal Dance</h5>
-                    <p>Move like different animals while saying their English names</p>
+                <div class="activity-section">
+                    <h4>🐾 Animal Action Game</h4>
+                    <div class="animal-game interactive-element" data-game="animal-actions">
+                        <p>Click on animals and do their actions!</p>
+                        <div class="animal-buttons">
+                            <button class="animal-btn" data-animal="bird">🐦 Bird (Flap wings!)</button>
+                            <button class="animal-btn" data-animal="fish">🐠 Fish (Swim!)</button>
+                            <button class="animal-btn" data-animal="lion">🦁 Lion (Roar!)</button>
+                            <button class="animal-btn" data-animal="elephant">🐘 Elephant (Stomp!)</button>
+                            <button class="animal-btn" data-animal="butterfly">🦋 Butterfly (Fly!)</button>
+                            <button class="animal-btn" data-animal="frog">🐸 Frog (Jump!)</button>
+                        </div>
+                        <p class="animal-instruction">Say: "I am a [animal]!"</p>
+                    </div>
                 </div>
                 
-                <div class="activity-item">
-                    <h5>3. English Word Matching</h5>
-                    <p>Match pictures with English words</p>
+                <div class="activity-section">
+                    <h4>🎵 Sing & Dance</h4>
+                    <div class="sing-dance-section">
+                        <div class="dance-song interactive-element" data-song="creation-dance">
+                            <h5>🎤 "God's Creation Dance"</h5>
+                            <div class="dance-lyrics">
+                                <p>🎵 God made the sun (make circle with arms)</p>
+                                <p>🎵 God made the moon (make crescent shape)</p>
+                                <p>🎵 God made the stars (twinkle fingers)</p>
+                                <p>🎵 God made the trees (grow tall)</p>
+                                <p>🎵 God made the flowers (bloom like flowers)</p>
+                                <p>🎵 God made everything good!</p>
+                            </div>
+                            <button class="btn-primary audio-play" data-audio="creation-dance">
+                                <i class="fas fa-music"></i> Sing & Dance!
+                            </button>
+                        </div>
+                    </div>
                 </div>
                 
-                <h3>💡 Tips for Success</h3>
+                <div class="activity-section">
+                    <h4>🎮 Word Building Game</h4>
+                    <div class="word-building-game interactive-element" data-game="word-building">
+                        <p>Build words about God's creation!</p>
+                        <div class="word-parts">
+                            <div class="word-part" data-part="God">God</div>
+                            <div class="word-part" data-part="made">made</div>
+                            <div class="word-part" data-part="the">the</div>
+                            <div class="word-part" data-part="sun">sun</div>
+                            <div class="word-part" data-part="moon">moon</div>
+                            <div class="word-part" data-part="stars">stars</div>
+                            <div class="word-part" data-part="trees">trees</div>
+                            <div class="word-part" data-part="flowers">flowers</div>
+                        </div>
+                        <div class="sentence-builder">
+                            <p>Build a sentence: <span id="current-sentence">Click words to build!</span></p>
+                            <button class="btn-secondary" onclick="clearSentence()">Clear</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3>💡 Learning Tips</h3>
                 <ul>
-                    <li>Keep it fun and playful</li>
-                    <li>Use lots of repetition</li>
-                    <li>Praise and encourage</li>
+                    <li>🎯 Keep it fun and playful</li>
+                    <li>🔄 Use lots of repetition</li>
+                    <li>👏 Praise and encourage</li>
+                    <li>🎨 Use actions and movements</li>
+                    <li>🎵 Sing and dance together</li>
                 </ul>
             </div>
         `;

@@ -60,15 +60,30 @@ class AudioPlayer {
                 url: 'assets/audio/chant-01.mp3',
                 duration: 120
             },
-            'chant-02': {
-                title: '하나님께 감사해요',
-                url: 'assets/audio/chant-02.mp3',
-                duration: 90
-            },
+
             'sermon-01': {
                 title: '하나님께서 만드신 아름다운 세상',
                 url: 'assets/audio/sermon-01.mp3',
                 duration: 300
+            },
+            
+            // English songs and activities
+            'creation-song': {
+                title: 'God Made Everything',
+                url: 'assets/audio/creation-song.mp3',
+                duration: 90
+            },
+            
+            'thank-you-song': {
+                title: 'Thank You, God',
+                url: 'assets/audio/thank-you-song.mp3',
+                duration: 75
+            },
+            
+            'creation-dance': {
+                title: 'God\'s Creation Dance',
+                url: 'assets/audio/creation-dance.mp3',
+                duration: 120
             }
         };
     }
@@ -196,8 +211,11 @@ class AudioPlayer {
     showAudioUnavailableMessage() {
         // Show a notification that audio is not available
         if (window.bibleApp) {
-            window.bibleApp.showNotification('오디오 파일을 재생할 수 없습니다. 실제 오디오 파일을 추가해주세요.', 'warning');
+            window.bibleApp.showNotification('🎵 오디오 파일이 준비되지 않았습니다. 곧 추가될 예정입니다!', 'info');
         }
+        
+        // Hide the audio player since audio is not available
+        this.hidePlayer();
     }
 
     // Utility methods
