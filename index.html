@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유아부 종합 학습 자료 - Bible Learning for Kids</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/animations.css">
+    <link rel="stylesheet" href="styles/notifications.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Fredoka+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-icon">
+                <i class="fas fa-heart"></i>
+            </div>
+            <h2>유아부 학습 자료</h2>
+            <p>Bible Learning for Kids</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="main-nav">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <i class="fas fa-bible"></i>
+                <span>유아부 학습</span>
+            </div>
+            <div class="nav-menu">
+                <button class="nav-btn active" data-section="worship">
+                    <i class="fas fa-pray"></i>
+                    예배 자료
+                </button>
+                <button class="nav-btn" data-section="home-learning">
+                    <i class="fas fa-home"></i>
+                    가정 학습
+                </button>
+                <button class="nav-btn" data-section="english">
+                    <i class="fas fa-language"></i>
+                    영어 학습
+                </button>
+                <button class="nav-btn" data-section="guide">
+                    <i class="fas fa-book"></i>
+                    가이드
+                </button>
+            </div>
+            <div class="nav-toggle">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Worship Section -->
+        <section id="worship" class="content-section active">
+            <div class="section-header">
+                <h1><i class="fas fa-pray"></i> 예배 자료</h1>
+                <p>아이들과 함께하는 즐거운 예배 시간</p>
+            </div>
+            
+            <div class="content-grid">
+                <!-- Chants -->
+                <div class="content-card" data-category="chants">
+                    <div class="card-icon">
+                        <i class="fas fa-music"></i>
+                    </div>
+                    <h3>챈트</h3>
+                    <p>아이들이 따라 부를 수 있는 간단한 찬양</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('chant-01')">
+                            <i class="fas fa-play"></i> 예수님을 사랑해요
+                        </button>
+                        <button class="btn-primary" onclick="openModal('chant-02')">
+                            <i class="fas fa-play"></i> 하나님께 감사해요
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sermons -->
+                <div class="content-card" data-category="sermons">
+                    <div class="card-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3>설교 자료</h3>
+                    <p>아이들의 눈높이에 맞춘 성경 이야기</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('sermon-01')">
+                            <i class="fas fa-star"></i> 하나님께서 만드신 아름다운 세상
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Activities -->
+                <div class="content-card" data-category="activities">
+                    <div class="card-icon">
+                        <i class="fas fa-puzzle-piece"></i>
+                    </div>
+                    <h3>팡팡바이블 활동</h3>
+                    <p>설교 후 관련된 놀이 활동</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('activity-01')">
+                            <i class="fas fa-gamepad"></i> 창조 이야기 활동
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Home Learning Section -->
+        <section id="home-learning" class="content-section">
+            <div class="section-header">
+                <h1><i class="fas fa-home"></i> 가정 학습 자료</h1>
+                <p>집에서 함께하는 신앙 교육</p>
+            </div>
+            
+            <div class="content-grid">
+                <!-- Review -->
+                <div class="content-card" data-category="review">
+                    <div class="card-icon">
+                        <i class="fas fa-redo"></i>
+                    </div>
+                    <h3>복습 자료</h3>
+                    <p>이번 주 학습 내용을 집에서 다시 볼 수 있는 자료</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('week-01-review')">
+                            <i class="fas fa-calendar"></i> 1주차 복습
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Parent Guide -->
+                <div class="content-card" data-category="parent-guide">
+                    <div class="card-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h3>부모 가이드</h3>
+                    <p>가정에서 활용할 수 있는 방법 안내</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('parent-guide-01')">
+                            <i class="fas fa-lightbulb"></i> 신앙 교육 가이드
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- English Section -->
+        <section id="english" class="content-section">
+            <div class="section-header">
+                <h1><i class="fas fa-language"></i> 영어 학습 자료</h1>
+                <p>영어로 배우는 성경 이야기</p>
+            </div>
+            
+            <div class="content-grid">
+                <!-- English Lessons -->
+                <div class="content-card" data-category="english-lessons">
+                    <div class="card-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>영어 수업</h3>
+                    <p>한글로 배운 내용을 영어로 다시 학습</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('lesson-01')">
+                            <i class="fas fa-globe"></i> God's Beautiful Creation
+                        </button>
+                    </div>
+                </div>
+
+                <!-- English Activities -->
+                <div class="content-card" data-category="english-activities">
+                    <div class="card-icon">
+                        <i class="fas fa-dice"></i>
+                    </div>
+                    <h3>영어 활동</h3>
+                    <p>영어로 하는 놀이와 활동</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('english-activity-01')">
+                            <i class="fas fa-smile"></i> Fun with God's Creation
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Guide Section -->
+        <section id="guide" class="content-section">
+            <div class="section-header">
+                <h1><i class="fas fa-book"></i> 사용 가이드</h1>
+                <p>자료 활용 방법과 체크리스트</p>
+            </div>
+            
+            <div class="content-grid">
+                <div class="content-card full-width">
+                    <div class="card-icon">
+                        <i class="fas fa-clipboard-list"></i>
+                    </div>
+                    <h3>종합 체크리스트</h3>
+                    <p>주간 준비사항, 일일 업무, 학습 진도 등을 확인할 수 있는 체크리스트</p>
+                    <div class="card-actions">
+                        <button class="btn-primary" onclick="openModal('checklist')">
+                            <i class="fas fa-check-square"></i> 체크리스트 보기
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Container -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">제목</h2>
+                <button class="modal-close" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                <!-- Content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Audio Player -->
+    <div id="audio-player" class="audio-player">
+        <div class="audio-controls">
+            <button id="play-pause" class="audio-btn">
+                <i class="fas fa-play"></i>
+            </button>
+            <div class="audio-info">
+                <span id="audio-title">재생 중인 음악</span>
+                <div class="audio-progress">
+                    <div class="audio-progress-bar">
+                        <div class="audio-progress-fill"></div>
+                    </div>
+                </div>
+            </div>
+            <button id="audio-close" class="audio-btn">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/animations.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/audio.js"></script>
+</body>
+</html>

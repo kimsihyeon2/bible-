@@ -1,0 +1,98 @@
+/* Notification Styles */
+.notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: var(--white);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    padding: var(--spacing-md) var(--spacing-lg);
+    z-index: 3000;
+    min-width: 300px;
+    max-width: 400px;
+    border-left: 4px solid var(--primary-color);
+    transform: translateX(100%);
+    opacity: 0;
+}
+
+.notification-content {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+}
+
+.notification-content i {
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.notification-content span {
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--dark-gray);
+}
+
+/* Notification Types */
+.notification-success {
+    border-left-color: var(--success-color);
+}
+
+.notification-success .notification-content i {
+    color: var(--success-color);
+}
+
+.notification-error {
+    border-left-color: var(--error-color);
+}
+
+.notification-error .notification-content i {
+    color: var(--error-color);
+}
+
+.notification-warning {
+    border-left-color: var(--warning-color);
+}
+
+.notification-warning .notification-content i {
+    color: var(--warning-color);
+}
+
+.notification-info {
+    border-left-color: var(--secondary-color);
+}
+
+.notification-info .notification-content i {
+    color: var(--secondary-color);
+}
+
+/* Responsive Notifications */
+@media (max-width: 768px) {
+    .notification {
+        top: 10px;
+        right: 10px;
+        left: 10px;
+        min-width: auto;
+        max-width: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .notification {
+        top: 5px;
+        right: 5px;
+        left: 5px;
+        padding: var(--spacing-sm) var(--spacing-md);
+    }
+    
+    .notification-content {
+        gap: var(--spacing-sm);
+    }
+    
+    .notification-content i {
+        font-size: 1rem;
+    }
+    
+    .notification-content span {
+        font-size: 0.8rem;
+    }
+}
